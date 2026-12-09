@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {sampleShot} from './web/games/pool-playback.js';
+const rack=Array.from({length:16},(_,i)=>[.1+i*.04,.5,i]);
+const moved=rack.map(([x,y,n])=>[x+.02,y,n]);const frames=[rack,moved,moved.filter(b=>b[2]!==1)];
+assert.deepEqual(sampleShot(frames,-30,33).balls,rack);
+assert.equal(sampleShot(frames,0,33).balls.length,16);
+assert.ok(Math.abs(sampleShot(frames,16.5,33).balls[0][0]-.11)<1e-12);
+assert.equal(sampleShot(frames,33,33).balls.length,16);
+assert.equal(sampleShot(frames,1000,33).balls.length,15);
+assert.equal(sampleShot(frames,1000,33).done,true);
+console.log('Playback passed: negative timestamp, immediate full rack, interpolation, individual pocket removal, final frame.');

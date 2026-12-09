@@ -1,0 +1,8 @@
+// Native fullscreen where supported; a viewport-filling game mode on iOS/LAN
+// browsers that reject the Fullscreen API. No external assets or permissions.
+function focused(root){return document.fullscreenElement===root||root.classList.contains('game-focus')}
+function refresh(root){const b=root.querySelector('.game-fullscreen-toggle');if(b){b.textContent=focused(root)?'Exit fullscreen':'⛶ Fullscreen';b.setAttribute('aria-pressed',String(focused(root)))}}
+export function exitGameFullscreen(root){root.classList.remove('game-focus');document.body.classList.remove('game-focus-open');if(document.fullscreenElement===root)document.exitFullscreen?.().catch(()=>{});refresh(root)}
+export function fullscreenButton(root){const b=document.createElement('button');b.className='game-fullscreen-toggle';b.type='button';b.setAttribute('aria-label','Toggle game fullscreen');b.onclick=async()=>{if(focused(root)){exitGameFullscreen(root);return}try{if(!root.requestFullscreen)throw Error('Unavailable');await root.requestFullscreen();if(root.hidden||root.closest('[hidden]')){exitGameFullscreen(root);return}}catch{if(root.hidden||root.closest('[hidden]'))return;root.classList.add('game-focus');document.body.classList.add('game-focus-open')}refresh(root)};b.textContent=focused(root)?'Exit fullscreen':'⛶ Fullscreen';b.setAttribute('aria-pressed',String(focused(root)));return b}
+document.addEventListener('fullscreenchange',()=>{let root=document.getElementById('game');if(root)refresh(root)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const root=document.getElementById('game');if(root?.classList.contains('game-focus'))exitGameFullscreen(root)}});
